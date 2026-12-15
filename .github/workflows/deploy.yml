@@ -48,6 +48,7 @@ jobs:
             package.json
             package-lock.json
             epo_utilization_standalone.html
+            zz_dashboard_template.html
           retention-days: 1
 
   deploy:
