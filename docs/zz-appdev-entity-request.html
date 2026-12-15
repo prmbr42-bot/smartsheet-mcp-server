@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZZ dashboard entity request</title>
+<meta name="claude:search" content="A request to a D365 development team for two read-only OData data entities and a read-only security role, so an order-flow dashboard can refresh itself daily. It lists the source screens, the fields needed, the queries that will be run and how the result will be checked. Set as a short technical brief with field tables and a process strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a10);--ink:light-dark(#0D2818,#F0EDE6);--mute:light-dark(#4b5a50,#a9b8ad);--line:light-dark(#d9ddd5,#22382a);--cream:light-dark(#F0EDE6,#12261a);--mint:#52B788;--deep:#0D2818;--warn:light-dark(#9a3b12,#ffb08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:30px;font-weight:700;margin:0 0 12px}
+h3{font-size:22px;font-weight:600;margin:22px 0 8px}
+p,li{max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+header{background:var(--deep);color:#F0EDE6}
+header .meta{color:#b9cbbf;margin-top:12px;font-size:15px}
+header .ask{margin-top:22px;font-size:19px;max-width:62ch}
+header .ask b{color:var(--mint)}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:30px}
+.flow div{background:#163a24;border-radius:10px;padding:12px;font-weight:600;font-size:15px;color:#F0EDE6}
+.flow div small{display:block;font-weight:400;color:#b9cbbf;font-size:13px;margin-top:4px}
+.flow div.gap{background:#F0EDE6;color:var(--deep)}
+.flow div.gap small{color:#7a2e0d}
+@media(max-width:760px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.alt{background:var(--cream)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 6px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.req{color:var(--mint);font-weight:600}.opt{color:var(--mute)}
+code{font-family:Consolas,ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere}
+pre{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;overflow-x:auto;white-space:pre}
+.alt pre{background:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+ul{padding-left:20px}li{margin:4px 0}
+.note{color:var(--mute);font-size:15px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-weight:600;font-size:15px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<header class="band"><div class="in">
+<h1>Two read-only data entities for the ZZ go-live dashboard</h1>
+<div class="meta">Request to D365 AppDev · from Jerry Coppage · 12-15-2026 · D365 F&amp;O Prod, company MAI</div>
+<p class="ask">Please build <b>two public, read-only OData data entities</b>: one over the 3PL 945 staging table and one over the Bis EDI sales order staging journals. Please also add <b>a read-only security role</b> that covers them and the 8 entities the dashboard already reads. Nothing in D365 changes: no writes, no changes to the forms, no batch jobs.</p>
+<div class="flow">
+<div class="gap">850 received<small>Screen only today</small></div>
+<div>Sales order<small>SalesOrderHeadersV4</small></div>
+<div>Confirmed<small>SalesOrderConfirmationHeaders</small></div>
+<div>Shipped<small>rsmCustPackingSlipJournalExport</small></div>
+<div class="gap">945 processed<small>Screen only today</small></div>
+<div>Invoiced<small>rsmMA_SalesInvoice</small></div>
+</div>
+</div></header>
+
+<nav class="band nav scroll"><a href="#why">Why</a><a href="#e945">945 staging entity</a><a href="#e850">850 journal entity</a><a href="#both">For both</a><a href="#role">Security role</a><a href="#check">How we'll check it</a></nav>
+
+<section class="band" id="why"><div class="in">
+<h2>Why: the dashboard needs to refresh itself every day</h2>
+<p>The Zing Zang go-live order-flow dashboard follows every ZZ order created on or after 12-01-2026 that ships from Fusion (W1003) or RJW (W1017), from the 850 through to the invoice. Executives use it ahead of core go-live on 01-01-2027. Today someone runs the <code>zz-golive-dashboard</code> skill on the D365 Support agent by hand.</p>
+<p>We're moving it onto the EPO App Service (<code>mizkan-epo-smartsheet-mcp</code>), so it rebuilds itself at 0500 Central every day. The server reads D365 through OData using the App Service's managed identity. Four of the six steps above already come from existing entities. On 12-15-2026 we ran a full live pull and passed it through the skill's own build step: the result matched the server's field for field. The other two steps, the 850 and the 945, come from form screens, which only the agent can read. Until the entities exist, the dashboard shows those two steps as "not available".</p>
+</div></section>
+
+<section class="band alt" id="e945"><div class="in">
+<h2>Entity 1: 3PL 945 staging</h2>
+<p><b>Source:</b> the table behind menu item <code>mizkanMA_EDI945SOMenuItem</code> (grid controls such as <code>GridHeader_Status</code> and <code>GridHeader_OrderId</code>). One entity row per staging row, across <b>all statuses and all warehouses</b>. Please don't filter it down to the latest row per order: one order can have several 945 rows, and the dashboard needs all of them.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Field</th><th>Form column</th><th>Needed</th><th>Notes</th></tr></thead><tbody>
+<tr><td>dataAreaId</td><td></td><td class="req">Required</td><td>Company</td></tr>
+<tr><td>Key fields</td><td></td><td class="req">Required</td><td>Whatever uniquely identifies a staging row. We don't need RecId.</td></tr>
+<tr><td>Status</td><td>Status</td><td class="req">Required</td><td>Enum as stored. We filter on Error and Closed.</td></tr>
+<tr><td>ShipmentDate</td><td>Date for shipment</td><td class="req">Required</td><td></td></tr>
+<tr><td>WarehouseId</td><td>Warehouse</td><td class="req">Required</td><td>W1003, W1017 and every other warehouse</td></tr>
+<tr><td>SalesId</td><td>Order Id</td><td class="req">Required</td><td>Must be filterable</td></tr>
+<tr><td>PartnerId</td><td>Partner ID</td><td class="req">Required</td><td>FUSION, RJW, …</td></tr>
+<tr><td>CustomerRequisition</td><td>Customer requisition</td><td class="req">Required</td><td>Customer PO</td></tr>
+<tr><td>ErrorMessage</td><td>Error message</td><td class="req">Required</td><td>Full text, not truncated. The dashboard shortens it.</td></tr>
+<tr><td>CreatedDateTime</td><td></td><td class="opt">Useful</td><td>Helps us tell repeated 945s apart</td></tr>
+</tbody></table></div>
+<p class="note">Field names are suggestions; name them however you prefer, and send us the public collection name and field names.</p>
+<h3>The query the dashboard will run</h3>
+<pre>GET /data/{collection}?cross-company=true&amp;$count=true
+  &amp;$filter=dataAreaId eq 'mai' and (Status eq ...'Error'
+     or (Status eq ...'Closed' and (SalesId eq 'SO_000286884' or SalesId eq '…')))</pre>
+<p class="note">The Closed part covers up to 40 orders per call. If the table keeps years of Closed rows and SalesId isn't indexed, please tell us; we can add a date filter.</p>
+</div></section>
+
+<section class="band" id="e850"><div class="in">
+<h2>Entity 2: Bis EDI sales order staging journals (850)</h2>
+<p><b>Source:</b> the journals behind menu item <code>BisEdiSalesOrder</code>: the grid (<code>BisEdiStagingSalesOrder</code>) joined to the journal header (<code>BisEdiSalesTable</code>). One row per journal. Bis EDI is a third-party module, so please check whether the vendor already ships an entity for these tables before building one. The existing <code>EdiOrigins</code> and <code>EdiJournal…</code> entities don't include the journals.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Field</th><th>Where it is today</th><th>Needed</th><th>Notes</th></tr></thead><tbody>
+<tr><td>dataAreaId</td><td></td><td class="req">Required</td><td>Company</td></tr>
+<tr><td>JournalId</td><td>Grid, <code>BisEdiStagingSalesOrder_JournalId</code></td><td class="req">Required</td><td>e.g. EDI-000284873</td></tr>
+<tr><td>OriginId</td><td>Grid filter, <code>BisEdiSalesTable_OriginId</code></td><td class="req">Required</td><td>We filter on ZZ</td></tr>
+<tr><td>CustAccount</td><td>Grid</td><td class="req">Required</td><td></td></tr>
+<tr><td>CustomerName</td><td>Grid</td><td class="req">Required</td><td></td></tr>
+<tr><td>Status</td><td>Grid</td><td class="req">Required</td><td>Journal status. We filter on Error and Cancelled.</td></tr>
+<tr><td>ApprovedDateTime</td><td>Grid</td><td class="req">Required</td><td>The dashboard uses it as "received in D365"</td></tr>
+<tr><td>PurchOrderFormNum</td><td>Header tab, <code>BisEdiSalesTable_PurchOrderFormNum</code></td><td class="req">Required</td><td>Customer PO. We match it against sales orders' CustomerRequisitionNumber.</td></tr>
+<tr><td>RequestedShipDate</td><td>Header tab</td><td class="req">Required</td><td>The requested ship date on the 850</td></tr>
+<tr><td>CreatedDateTime</td><td>Not on the form</td><td class="opt">Useful</td><td>When the 850 arrived, if the table has it</td></tr>
+</tbody></table></div>
+<h3>The query the dashboard will run</h3>
+<pre>GET /data/{collection}?cross-company=true&amp;$count=true
+  &amp;$filter=dataAreaId eq 'mai' and OriginId eq 'ZZ'
+     and (Status eq ...'Error' or Status eq ...'Cancelled')
+     and ApprovedDateTime ge 2026-12-01T00:00:00Z</pre>
+</div></section>
+
+<section class="band alt" id="both"><div class="in two">
+<div>
+<h2>For both entities</h2>
+<ul>
+<li><b>Public and OData-enabled</b>, with a public collection name.</li>
+<li><b>Read-only:</b> no create, update or delete through the entity.</li>
+<li>Enums exposed as enums. We use the member names.</li>
+<li>Dates and times in UTC, as D365 stores them.</li>
+<li><b>$count must work</b> with the filters above. The dashboard refuses any pull where the rows returned differ from D365's count.</li>
+<li>Deployed to Prod through the normal release. Please tell us when it's in a test environment so we can check it first.</li>
+</ul>
+</div>
+<div>
+<h2>Not needed</h2>
+<ul>
+<li>No change to the 945 or 850 forms or their processing.</li>
+<li>No write access of any kind.</li>
+<li>No Data management export projects, batch jobs or BYOD.</li>
+<li>No Dataverse virtual tables. The server reads F&amp;O OData directly.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="role"><div class="in">
+<h2>Security role: read-only, for one service identity</h2>
+<p>Please add a role, for example <b>ZZ dashboard reader</b>, with <b>Read</b> access only, in company MAI, on these entities:</p>
+<div class="scroll"><table><thead><tr><th>Entity</th><th>Used for</th></tr></thead><tbody>
+<tr><td>CustomersV3</td><td>ZZ customers (mizkanMA_EDIBusinessOrigin = ZZ)</td></tr>
+<tr><td>SalesOrderHeadersV4</td><td>Orders, status, sales origin, requested ship date, warehouse, PO</td></tr>
+<tr><td>SalesOrderLinesV3</td><td>Order value and items</td></tr>
+<tr><td>SalesOrderConfirmationHeaders</td><td>Confirmed</td></tr>
+<tr><td>rsmCustPackingSlipJournalExport</td><td>Shipped</td></tr>
+<tr><td>rsmMA_SalesInvoice</td><td>Invoice to order</td></tr>
+<tr><td>SalesInvoiceV4Lines</td><td>Invoice amounts</td></tr>
+<tr><td>ReleasedProductsV2</td><td>Alcohol items (AlcExcise)</td></tr>
+<tr><td>945 staging entity (new)</td><td>945 processed</td></tr>
+<tr><td>850 journal entity (new)</td><td>850 received</td></tr>
+</tbody></table></div>
+<p>The role is for the App Service's <b>system-assigned managed identity</b>. A D365 system administrator registers it under <b>System administration › Setup › Microsoft Entra applications</b>, linked to a dedicated non-interactive user that holds only this role:</p>
+<div class="scroll"><table><tbody>
+<tr><td>Client ID</td><td><code>332ab11e-3da3-4f90-ace1-5c9e022b3b79</code></td></tr>
+<tr><td>Name</td><td>mizkan-epo-smartsheet-mcp (App Service, resource group AZ-EPO-MCP-Prod-RG)</td></tr>
+</tbody></table></div>
+<p class="note">The App Service also has a user-assigned identity. The dashboard uses the system-assigned one above.</p>
+</div></section>
+
+<section class="band alt" id="check"><div class="in">
+<h2>How we'll check it</h2>
+<p>Once the entities are in a test environment or Prod, we'll run the dashboard against them and compare it with the forms and with a hand-run of the agent skill on the same day:</p>
+<ul>
+<li><b>945:</b> the orders in Error must match the form's default Error view. On 12-14-2026 at 2031 CT there were 8: SO_000286888, 286884, 286877, 286042 and 286472 (created on or after 12-01), and SO_000285442, 284135 and 283962 (created before 12-01). These will have changed by the time you test.</li>
+<li><b>850:</b> ZZ journals in Error or Cancelled approved on or after 12-01-2026 must match the form. On 12-14-2026 there were 34: 33 duplicates of sales orders SO_000288065 to 288133, and 1 cancelled (EDI-000284873).</li>
+<li>Every PO on an 850 journal matches the PO shown on the journal's Header tab.</li>
+</ul>
+<p><b>Timing:</b> ideally before core go-live on 01-01-2027, when the dashboard is used most. <b>Questions:</b> Jerry Coppage. The dashboard's business rules belong to Aidan Harper.</p>
+</div></section>
+
+</body></html>

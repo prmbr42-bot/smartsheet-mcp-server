@@ -9,6 +9,7 @@ import { registerReportWorkspaceTools } from "./tools/reports-workspaces.js";
 import { registerDiscussionAttachmentTools } from "./tools/discussions-attachments.js";
 import { registerSearchTools } from "./tools/search.js";
 import { initSmartsheetClient } from "./services/smartsheet.js";
+import { registerZzRoutes } from "./zz/service.js";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -497,6 +498,10 @@ async function runHTTP(): Promise<void> {
     app.get("/dashboard", (_req: Request, res: Response) => {
         res.sendFile("/home/site/wwwroot/epo_utilization_standalone.html");
     });
+
+    // ── Zing Zang go-live dashboard (/zz-dashboard, /zz-data, /zz-data/refresh) ──
+    // Read-only D365 F&O pull, rebuilt daily; see src/zz/service.ts.
+    registerZzRoutes(app);
 
     // ── Generic Smartsheet API proxy ──────────────────────────────────────────
     // Forwards any /api/* request to https://api.smartsheet.com/2.0{path}
