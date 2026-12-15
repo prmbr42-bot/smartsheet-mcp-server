@@ -13,11 +13,14 @@
 //   ZZ_SNAPSHOT_PATH    default /home/data/zz/snapshot.json
 //   ZZ_TEMPLATE_PATH    default /home/site/wwwroot/zz_dashboard_template.html
 //   ZZ_AZ_CLI           1 = use the Azure CLI sign-in instead of the managed identity (local testing only)
+//   ZZ_STAGING          default mcp: read the 945 staging and 850 journal screens through the D365 ERP MCP server
+//                       (mcp.ts). off = don't read them; the page says those parts are not available.
 import type { Express, Request, Response } from "express";
 import { promises as fs } from "fs";
 import path from "path";
 import { azCliToken, FnoClient, FnoError, managedIdentityToken, TokenFn } from "./fno.js";
 import { pullAll, StagingSource } from "./source.js";
+import { McpStagingSource } from "./mcp.js";
 import { buildDashboard, Dashboard, summary } from "./rules.js";
 
 export interface ZzConfig { fnoUrl: string; company: string; start: string; refreshHourCt: number; snapshotPath: string; templatePath: string }
@@ -77,10 +80,16 @@ export function renderPage(template: string, D: unknown): string {
 }
 
 // ---------------------------------------------------------------- routes
-export function registerZzRoutes(app: Express, staging: StagingSource | null = null): void {
+/** The 945 / 850 screen reader for this config: the D365 ERP MCP server unless ZZ_STAGING=off. */
+export function stagingSource(cfg: ZzConfig, token: TokenFn): StagingSource | null {
+    return (process.env.ZZ_STAGING || "mcp").toLowerCase() === "off" ? null : new McpStagingSource(cfg.fnoUrl, token, cfg.company);
+}
+
+export function registerZzRoutes(app: Express): void {
     const cfg = zzConfig();
     // ZZ_AZ_CLI=1 is for running the server on a workstation only: it uses the signed-in Azure CLI instead of the managed identity
     const token = process.env.ZZ_AZ_CLI === "1" ? azCliToken(cfg.fnoUrl) : managedIdentityToken(cfg.fnoUrl);
+    const staging = stagingSource(cfg, token);
     let snap: Snapshot | null = null;
     let building: Promise<void> | null = null;
     let lastError: { at: string; message: string } | null = null;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZZ dashboard D365 registration</title>
-<meta name="claude:search" content="A request to a D365 Finance and Operations system administrator to give a web server's managed identity read-only access: one security role over eight data entities, one service user holding only that role in one company, and one Microsoft Entra applications record. It gives the exact values to enter, the steps in D365 and how the result will be checked. Set as a short technical brief with a three-step strip and value tables.">
+<meta name="claude:search" content="A request to a D365 Finance and Operations system administrator to give a web server's managed identity read-only access: one security role over eight data entities and two screens, one service user holding only that role in one company, a Microsoft Entra applications record and an Allowed MCP clients record. It gives the exact values to enter, the steps in D365 and how the result will be checked. Set as a short technical brief with a three-step strip and value tables.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a10);--ink:light-dark(#0D2818,#F0EDE6);--mute:light-dark(#4b5a50,#a9b8ad);--line:light-dark(#d9ddd5,#22382a);--cream:light-dark(#F0EDE6,#12261a);--mint:#52B788;--deep:#0D2818}
@@ -19,11 +19,11 @@ header{background:var(--deep);color:#F0EDE6}
 header .meta{color:#b9cbbf;margin-top:12px;font-size:15px}
 header .ask{margin-top:22px;font-size:19px;max-width:64ch}
 header .ask b{color:var(--mint)}
-.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:30px;counter-reset:s}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:30px;counter-reset:s}
 .flow div{background:#163a24;border-radius:10px;padding:14px 16px;font-weight:600;font-size:17px;color:#F0EDE6}
 .flow div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--deep);font-weight:700;margin-right:10px}
 .flow div small{display:block;font-weight:400;color:#b9cbbf;font-size:14px;margin-top:6px}
-@media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}}
 .alt{background:var(--cream)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 6px}
@@ -45,20 +45,21 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 <header class="band"><div class="in">
 <h1>Give the ZZ dashboard read-only access to D365 Prod</h1>
 <div class="meta">Request to the D365 system administrator · from Jerry Coppage · 12-15-2026 · D365 F&amp;O Prod (mizkan-prod.operations.dynamics.com), company MAI</div>
-<p class="ask">Please set up <b>read-only access for the EPO App Service's managed identity</b>: a role that can only view 8 data entities, a service user that holds only that role in MAI, and a Microsoft Entra applications record that links the identity to that user. No secret or certificate is created, and the dashboard never writes to D365.</p>
+<p class="ask">Please set up <b>read-only access for the EPO App Service's managed identity</b>: a role that can only view 8 data entities and 2 screens, a service user that holds only that role in MAI, a Microsoft Entra applications record that links the identity to that user, and an Allowed MCP clients record so it can read the two screens through the D365 ERP MCP server. No secret or certificate is created, and the dashboard never writes to D365.</p>
 <div class="flow">
-<div>Security role<small>"ZZ dashboard reader": View on 8 entities</small></div>
+<div>Security role<small>"ZZ dashboard reader": view 8 entities and 2 screens</small></div>
 <div>Service user<small>Holds only that role, in MAI only</small></div>
 <div>Microsoft Entra application<small>Client ID 332ab11e-… linked to that user</small></div>
+<div>Allowed MCP client<small>Same client ID, Allowed = Yes</small></div>
 </div>
 </div></header>
 
-<nav class="band nav scroll"><a href="#values">Values to enter</a><a href="#role">1. Role</a><a href="#user">2. User</a><a href="#app">3. Entra application</a><a href="#check">How we'll check it</a></nav>
+<nav class="band nav scroll"><a href="#values">Values to enter</a><a href="#role">1. Role</a><a href="#user">2. User</a><a href="#app">3. Entra application</a><a href="#mcp">4. Allowed MCP client</a><a href="#check">How we'll check it</a></nav>
 
 <section class="band" id="values"><div class="in two">
 <div>
 <h2>Why it's needed now</h2>
-<p>The Zing Zang go-live order-flow dashboard is moving onto the EPO App Service (<code>mizkan-epo-smartsheet-mcp</code>), so it rebuilds itself from D365 at 0500 Central every day instead of being run by hand. The code is ready in a pull request. It reads D365 through OData as the App Service's managed identity, and until that identity is registered every refresh is refused with 403. We'd like to merge before core go-live on 01-01-2027.</p>
+<p>The Zing Zang go-live order-flow dashboard is moving onto the EPO App Service (<code>mizkan-epo-smartsheet-mcp</code>), so it rebuilds itself from D365 at 0500 Central every day instead of being run by hand. The code is ready in a pull request. It reads D365 as the App Service's managed identity: 8 data entities through OData, and the 3PL 945 staging and EDI sales order (850) screens through the D365 ERP MCP server, the same way the D365 Support agent reads them. Until the identity is registered every refresh is refused with 403. We'd like to merge before core go-live on 01-01-2027.</p>
 </div>
 <div>
 <h2>Values to enter</h2>
@@ -68,6 +69,7 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 <tr><td>User ID</td><td>zzdashreader <span class="note">(suggested)</span></td></tr>
 <tr><td>Application name</td><td>ZZ dashboard (mizkan-epo-smartsheet-mcp)</td></tr>
 <tr><td>Company</td><td>MAI</td></tr>
+<tr><td>Time zone</td><td>(GMT-06:00) Central Time, on the service user</td></tr>
 </tbody></table></div>
 <p class="note">Use your own naming standard if you have one. Just tell us the names you used.</p>
 </div>
@@ -77,7 +79,7 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 <h2>1. Create a read-only role</h2>
 <ol>
 <li>Go to <b>System administration › Security › Security configuration</b>. On <b>Roles</b>, select <b>Create new</b> and name it <b>ZZ dashboard reader</b>.</li>
-<li>Select the role, then <b>Privileges › Add references</b>, and add the <b>view</b> privilege of each entity below. Don't add any maintain, create, update or delete privilege.</li>
+<li>Select the role, then <b>Privileges › Add references</b>, and add the <b>view</b> privilege of each entity and each screen below. Don't add any maintain, create, update or delete privilege.</li>
 <li>On <b>Unpublished objects</b>, select <b>Publish all</b>.</li>
 </ol>
 <div class="scroll"><table><thead><tr><th>Entity (public collection)</th><th>What the dashboard reads</th></tr></thead><tbody>
@@ -90,7 +92,11 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 <tr><td>SalesInvoiceV4Lines</td><td>Invoice amounts</td></tr>
 <tr><td>ReleasedProductsV2</td><td>Alcohol items (AlcExcise)</td></tr>
 </tbody></table></div>
-<p class="note">AppDev has a separate request to build two more entities, for the 945 staging form and the Bis EDI 850 journals. When they're released we'll ask you to add their view privileges to this role. Nothing else changes then.</p>
+<div class="scroll"><table><thead><tr><th>Screen (display menu item)</th><th>What the dashboard reads</th></tr></thead><tbody>
+<tr><td>mizkanMA_EDI945SOMenuItem</td><td>3PL 945 Orders: Error rows, and Closed rows of shipped orders</td></tr>
+<tr><td>BisEdiSalesOrder</td><td>EDI sales order: ZZ journals in Error or Cancelled, with PO and ship date</td></tr>
+</tbody></table></div>
+<p class="note">View only. The screens' action buttons (Process EDI 945 orders, Approve, Reject, Split journal and so on) need other privileges, which this role must not have. The code never clicks them either.</p>
 </div></section>
 
 <section class="band" id="user"><div class="in">
@@ -99,6 +105,7 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 <li>Go to <b>System administration › Users › Users</b> and select <b>New</b>. Create a non-interactive user (suggested User ID <b>zzdashreader</b>), the way you set up other integration service users, and make sure it's <b>Enabled</b>.</li>
 <li>Assign the role <b>ZZ dashboard reader</b>. Leave out every other role (keep System user only if your standard requires it).</li>
 <li>With the role selected, choose <b>Assign organizations</b>, then <b>Grant access to specific organizations</b>, and select <b>MAI</b> only.</li>
+<li>In the user's <b>Options</b>, set the time zone to <b>(GMT-06:00) Central Time</b>. The EDI screen shows approval times in the user's time zone, and the dashboard reports in Central time. Leave other options at their defaults, including "Show errors" on the EDI sales order screen.</li>
 </ol>
 <p class="note">Nobody signs in as this user. It exists only so the identity in step 3 has permissions.</p>
 </div></section>
@@ -119,20 +126,31 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 </ul>
 </div></section>
 
-<section class="band" id="check"><div class="in two">
+<section class="band" id="mcp"><div class="in">
+<h2>4. Allow the identity to use the D365 ERP MCP server</h2>
+<ol>
+<li>Go to <b>System administration › Setup › Allowed MCP clients</b> and select <b>New</b>.</li>
+<li><b>Name:</b> ZZ dashboard (mizkan-epo-smartsheet-mcp)</li>
+<li><b>ClientId:</b> <code>332ab11e-3da3-4f90-ace1-5c9e022b3b79</code></li>
+<li><b>Allowed:</b> Yes. Then <b>Save</b>.</li>
+</ol>
+<p class="note">The MCP server is already enabled in Prod. It acts with the linked user's own roles, so the identity can only open what the role in step 1 allows. D365 says a new entry can take about a minute to reach every server.</p>
+</div></section>
+
+<section class="band alt" id="check"><div class="in two">
 <div>
 <h2>How we'll check it</h2>
 <ul>
 <li>Once you tell us it's done, we'll make one read call from the App Service as the identity (one customer record from CustomersV3, MAI only), then run the first full refresh.</li>
-<li><b>Expected:</b> the refresh reads all 8 entities and builds the dashboard. On 12-15-2026 the same pull found 208 ZZ orders in scope.</li>
-<li>If any entity returns 403, we'll send you its name. Most likely its view privilege is missing from the role.</li>
+<li><b>Expected:</b> the refresh reads all 8 entities and both screens and builds the dashboard. On 12-15-2026 the same pull found 208 ZZ orders in scope.</li>
+<li>If an entity or screen is refused, we'll send you its name. Most likely its view privilege is missing from the role, or the client ID is missing from Allowed MCP clients.</li>
 </ul>
 </div>
 <div>
 <h2>What we need back</h2>
 <ul>
 <li>The role name and user ID you used.</li>
-<li>A note when all three steps are saved in Prod.</li>
+<li>A note when all four steps are saved in Prod.</li>
 </ul>
 <p><b>Questions:</b> Jerry Coppage. The dashboard's business rules belong to Aidan Harper.</p>
 </div>

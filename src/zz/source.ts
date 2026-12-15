@@ -7,7 +7,8 @@
 //    covers several orders is reported in `notes`, because its amount would be counted against each of them.
 //  * Status fields arrive as enum names (Backorder) and are mapped to the D365 labels the skill shows (Open order).
 //  * The two staging screens (945 staging, BisEdi 850 journals) have no data entity, so they come from a
-//    StagingSource. Until one exists the dashboard says those parts are not available; it never shows them as zero.
+//    StagingSource: mcp.ts reads them through the D365 ERP MCP server's form tools. When a screen can't be read the
+//    dashboard says that part is not available, with the reason; it never shows it as zero.
 import { FnoClient } from "./fno.js";
 import { Inputs, Order, Line, Staging945Raw, J850Raw, WH, old945Orders } from "./rules.js";
 
@@ -88,21 +89,38 @@ export async function pullAll(c: FnoClient, startIso: string, staging: StagingSo
     // staging screens and their follow-ups
     let staging945: Staging945Raw[] | null = null, j850: J850Raw[] | null = null;
     let old945Headers: Order[] = [], old945Lines: Line[] = [], poLookup: Inputs["poLookup"] = [];
+    // Each screen is read on its own. If one can't be read, that part of the page says "not available" with the
+    // reason, and the rest of the dashboard is still built. Nothing is ever filled in.
     if (!staging) {
-        notes.push("945 staging and 850 journal data are not available: D365 has no data entity for those screens yet");
+        notes.push("945 staging and 850 journal data are not available: reading those D365 screens is switched off (ZZ_STAGING=off)");
     } else {
         const shipped = [...new Set(packingSlips.map(p => p.so))];
-        staging945 = await staging.read945(shipped);
-        j850 = await staging.read850(startIso);
-        const old = old945Orders(staging945, orders);
-        old945Headers = (await c.getByKeys("SalesOrderHeadersV4", HDR, "SalesOrderNumber", old)).map(toOrder);
-        old945Lines = (await c.getByKeys("SalesOrderLinesV3", ["SalesOrderNumber", "ItemNumber", "LineAmount"], "SalesOrderNumber", old)).map(toLine);
-        poLookup = (await c.getByKeys("SalesOrderHeadersV4",
-            ["SalesOrderNumber", "CustomerRequisitionNumber", "OrderingCustomerAccountNumber", "OrderCreationDateTime", "RequestedShippingDate"],
-            "CustomerRequisitionNumber", j850.map(j => j.po || "")))
-            .map(h => ({ so: h.SalesOrderNumber, po: h.CustomerRequisitionNumber, acct: h.OrderingCustomerAccountNumber,
-                         created: h.OrderCreationDateTime, rsd: h.RequestedShippingDate }));
-        Object.assign(counts, { staging_945: staging945.length, j850: j850.length, old945: old945Headers.length, po_lookup: poLookup.length });
+        try {
+            staging945 = await staging.read945(shipped);
+        } catch (e) {
+            notes.push(`945 staging data is not available: ${(e as Error).message}`);
+            console.error("[zz] 945 read failed:", (e as Error).message);
+        }
+        try {
+            j850 = await staging.read850(startIso);
+        } catch (e) {
+            notes.push(`850 journal data is not available: ${(e as Error).message}`);
+            console.error("[zz] 850 read failed:", (e as Error).message);
+        }
+        if (staging945) {
+            const old = old945Orders(staging945, orders);
+            old945Headers = (await c.getByKeys("SalesOrderHeadersV4", HDR, "SalesOrderNumber", old)).map(toOrder);
+            old945Lines = (await c.getByKeys("SalesOrderLinesV3", ["SalesOrderNumber", "ItemNumber", "LineAmount"], "SalesOrderNumber", old)).map(toLine);
+            Object.assign(counts, { staging_945: staging945.length, old945: old945Headers.length });
+        }
+        if (j850) {
+            poLookup = (await c.getByKeys("SalesOrderHeadersV4",
+                ["SalesOrderNumber", "CustomerRequisitionNumber", "OrderingCustomerAccountNumber", "OrderCreationDateTime", "RequestedShippingDate"],
+                "CustomerRequisitionNumber", j850.map(j => j.po || "")))
+                .map(h => ({ so: h.SalesOrderNumber, po: h.CustomerRequisitionNumber, acct: h.OrderingCustomerAccountNumber,
+                             created: h.OrderCreationDateTime, rsd: h.RequestedShippingDate }));
+            Object.assign(counts, { j850: j850.length, po_lookup: poLookup.length });
+        }
     }
     return { inputs: { orders, lines, confirms, packingSlips, invoices, alcoholItems, staging945, j850, old945Headers, old945Lines, poLookup }, notes, counts };
 }
