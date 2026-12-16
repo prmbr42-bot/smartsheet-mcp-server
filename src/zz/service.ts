@@ -1,4 +1,9 @@
 // ZZ go-live dashboard on the EPO App Service.
+// Two sources, chosen by ZZ_SOURCE:
+//   d365 (default)  this server pulls D365 itself with its managed identity (needs the D365 admin registration)
+//   agent           the scheduled ZZ refresh agent in Copilot Studio builds the page on its maker's credentials
+//                   and saves it to SharePoint; agentfile.ts reads and serves it. Its settings are listed there.
+// The rest of this header describes d365.
 //   GET  /zz-dashboard      the page, with the latest snapshot in it (same file as the skill's output, data filled in)
 //   GET  /zz-data           the snapshot as JSON, plus build time, D365 record counts, notes and the last refresh error
 //   POST /zz-data/refresh   start a rebuild now (202; the page keeps the old snapshot until the new one is complete)
@@ -22,6 +27,7 @@ import { azCliToken, FnoClient, FnoError, managedIdentityToken, TokenFn } from "
 import { pullAll, StagingSource } from "./source.js";
 import { McpStagingSource } from "./mcp.js";
 import { buildDashboard, Dashboard, summary } from "./rules.js";
+import { registerAgentRoutes } from "./agentfile.js";
 
 export interface ZzConfig { fnoUrl: string; company: string; start: string; refreshHourCt: number; snapshotPath: string; templatePath: string }
 
@@ -86,6 +92,14 @@ export function stagingSource(cfg: ZzConfig, token: TokenFn): StagingSource | nu
 }
 
 export function registerZzRoutes(app: Express): void {
+    const source = (process.env.ZZ_SOURCE || "d365").toLowerCase();
+    if (source === "agent") { console.log("[zz] source: ZZ refresh agent file in SharePoint"); registerAgentRoutes(app); return; }
+    if (source !== "d365") {   // don't throw: that would take the EPO routes down with it
+        const msg = `ZZ dashboard: the ZZ_SOURCE app setting must be d365 or agent, not "${source}"`;
+        console.error(`[zz] ${msg}`);
+        app.get(["/zz-dashboard", "/zz-data"], (_req: Request, res: Response) => { res.status(500).type("text/plain").send(msg); });
+        return;
+    }
     const cfg = zzConfig();
     // ZZ_AZ_CLI=1 is for running the server on a workstation only: it uses the signed-in Azure CLI instead of the managed identity
     const token = process.env.ZZ_AZ_CLI === "1" ? azCliToken(cfg.fnoUrl) : managedIdentityToken(cfg.fnoUrl);
