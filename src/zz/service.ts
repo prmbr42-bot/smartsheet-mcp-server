@@ -58,7 +58,7 @@ export function asOfNow(d = new Date()) {
     return { asOf: c.date, now: `${c.date}T${String(c.hour).padStart(2, "0")}:${c.minute}`,
              asOfTxt: `${c.weekday} ${mon} ${Number(c.date.slice(8))}, ${c.date.slice(0, 4)} ${h12}:${c.minute} ${ampm} CT` };
 }
-const mdy = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(0, 4)}`;
+const mdy = (d: string) => `${d.slice(5, 7)}-${d.slice(8, 10)}-${d.slice(0, 4)}`; // MM-DD-YYYY
 /** The Central date of the refresh slot a moment belongs to: today once the refresh hour has passed, otherwise yesterday. */
 function slot(d: Date, hour: number): string {
     const c = ct(d);

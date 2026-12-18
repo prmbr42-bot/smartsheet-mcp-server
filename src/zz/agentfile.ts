@@ -106,9 +106,9 @@ function itemUrl(cfg: AgentConfig): string {
 // ---------------------------------------------------------------- time text
 function ctText(iso: string): string {
     const p: Record<string, string> = {};
-    for (const x of new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric",
+    for (const x of new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
         hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso))) p[x.type] = x.value;
-    return `${p.month}/${p.day}/${p.year} ${p.hour}${p.minute} CT`;
+    return `${p.month}-${p.day}-${p.year} ${p.hour}${p.minute} CT`; // MM-DD-YYYY, 24-hour
 }
 const escHtml = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 

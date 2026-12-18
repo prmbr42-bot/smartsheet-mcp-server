@@ -4,7 +4,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a10);--ink:light-dark(#0D2818,#F0EDE6);--mute:light-dark(#4b5a50,#a9b8ad);--line:light-dark(#d9ddd5,#22382a);--cream:light-dark(#F0EDE6,#12261a);--mint:#52B788;--deep:#0D2818}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a10);--ink:light-dark(#0D2818,#F0EDE6);--mute:light-dark(#4b5a50,#a9b8ad);--line:light-dark(#d9ddd5,#22382a);--cream:light-dark(#F0EDE6,#12261a);--mint:#52B788;--deep:#0D2818;--amber:light-dark(#8a5a00,#f0c060)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -19,6 +19,7 @@ header{background:var(--deep);color:#F0EDE6}
 header .meta{color:#b9cbbf;margin-top:12px;font-size:15px}
 header .ask{margin-top:22px;font-size:19px;max-width:64ch}
 header .ask b{color:var(--mint)}
+header a{color:var(--mint)}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:30px;counter-reset:s}
 .flow div{background:#163a24;border-radius:10px;padding:14px 16px;font-weight:600;font-size:17px;color:#F0EDE6}
 .flow div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--deep);font-weight:700;margin-right:10px}
@@ -32,9 +33,9 @@ td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
 td:first-child{font-weight:600}
 .vals td:first-child{white-space:nowrap;width:12em}
 code{font-family:Consolas,ui-monospace,monospace;font-size:15px;overflow-wrap:anywhere}
-.big code{font-size:17px;font-weight:600}
 ol,ul{padding-left:22px}li{margin:5px 0}
 .note{color:var(--mute);font-size:15px}
+.watch{border-left:4px solid var(--amber);padding:4px 0 4px 14px;margin:14px 0}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 .nav{display:flex;gap:18px;flex-wrap:wrap;font-weight:600;font-size:15px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
@@ -43,61 +44,80 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font:14px/1.5 Consolas,ui-monospace,monospace;max-width:100ch}
 </style></head><body>
 <header class="band"><div class="in">
-<h1>ZZ refresh agent: setup on maker credentials</h1>
-<div class="meta">For Jerry Coppage (maker) · 12-16-2026 · Copilot Studio, environment Mizkan Prod · D365 F&amp;O Prod, company MAI · App Service mizkan-epo-smartsheet-mcp</div>
-<p class="ask">A Copilot Studio agent that <b>only you can use</b> runs the zz-golive-dashboard skill <b>every day at 0500 CT on your credentials</b>, saves the finished page to SharePoint, and the EPO App Service shows the newest copy at <code>/zz-dashboard</code> to everyone who already has EPO access.</p>
+<h1>ZZ refresh agent: how it's built and run</h1>
+<div class="meta">For Jerry Coppage (maker) and whoever maintains it · updated 12-16-2026 · Copilot Studio, environment Mizkan Prod · D365 F&amp;O Prod, company MAI · App Service mizkan-epo-smartsheet-mcp</div>
+<p class="ask">A Copilot Studio agent that <b>only you can use</b> runs the zz-golive-dashboard skill <b>every day at 0500 CT on your credentials</b> and saves the finished page to SharePoint. The EPO App Service shows the newest copy at <a href="https://mizkan-epo-smartsheet-mcp-a8ebc8ddgsg7dvhr.northcentralus-01.azurewebsites.net/zz-dashboard"><code>/zz-dashboard</code></a> to everyone who already has EPO access. <b>Live since 12-16-2026 1550 CT.</b></p>
 <div class="flow">
 <div>ZZ Refresh agent<small>Recurrence trigger, maker credentials, not shared</small></div>
 <div>Runs the skill<small>Reads D365 Prod through the D365 ERP MCP server, read only</small></div>
-<div>Saves one file<small>RiseBIProject site, Documents, ZZ Dashboard folder</small></div>
+<div>Saves one file<small>SharePoint "Create file" to RiseBIProject, Documents, ZZ Dashboard</small></div>
 <div>App Service shows it<small>Checks the file every 10 minutes with its managed identity</small></div>
 </div>
 </div></header>
 
-<nav class="band nav scroll"><a href="#before">Before you start</a><a href="#s1">1. Agent</a><a href="#s2">2. Tools</a><a href="#s3">3. Instructions</a><a href="#s4">4. Trigger</a><a href="#s5">5. Test</a><a href="#s6">6. Publish</a><a href="#s7">7. App Service</a><a href="#run">Running it</a></nav>
+<nav class="band nav scroll"><a href="#glance">At a glance</a><a href="#s1">1. Agent</a><a href="#s2">2. Tools</a><a href="#s3">3. Instructions</a><a href="#s4">4. Trigger</a><a href="#s5">5. Test</a><a href="#s6">6. Publish</a><a href="#s7">7. App Service</a><a href="#change">Changing it</a><a href="#run">Running it</a></nav>
 
-<section class="band" id="before"><div class="in">
-<h2>Before you start</h2>
+<section class="band" id="glance"><div class="in">
+<h2>At a glance</h2>
+<table class="vals"><tbody>
+<tr><td>Agent</td><td><code>ZZ Refresh (scheduled)</code>, ID <code>c45369fd-a88a-4c08-905b-1ec72705ebf7</code>, schema <code>cre48_zzrefreshscheduled</code></td></tr>
+<tr><td>Environment</td><td>Mizkan Prod (Dataverse <code>https://operations-mizkan-prod.crm.dynamics.com</code>)</td></tr>
+<tr><td>Solution</td><td>Its own unmanaged solution, <code>cre48_zzrefreshscheduled</code></td></tr>
+<tr><td>Source files</td><td><code>C:\Dev\Agents\ZZRefresh</code> on Jerry's PC, changed with pac (see <a href="#change">Changing it</a>)</td></tr>
+<tr><td>Published</td><td>12-16-2026 1458 CT</td></tr>
+<tr><td>Schedule</td><td>Daily at 0500 Central, first run 12-17-2026</td></tr>
+<tr><td>Output</td><td><code>https://mizkan.sharepoint.com/sites/RiseBIProject</code>, Documents, <code>ZZ Dashboard/ZZ_GoLive_Dashboard.html</code></td></tr>
+<tr><td>Page</td><td><code>https://mizkan-epo-smartsheet-mcp-a8ebc8ddgsg7dvhr.northcentralus-01.azurewebsites.net/zz-dashboard</code></td></tr>
+<tr><td>Server</td><td>App setting <code>ZZ_SOURCE=agent</code>; code in <code>src/zz/agentfile.ts</code>, merged to master in PR #1 (d137d71)</td></tr>
+</tbody></table>
+<h3>Prerequisites (all met on 12-16-2026)</h3>
 <table><thead><tr><th>Check</th><th>Why</th></tr></thead><tbody>
-<tr><td>Maker-provided credentials are allowed in Mizkan Prod</td><td>Power Platform admin center has a control that blocks maker-provided credentials per environment. When it's on, scheduled agents fail because there's no one to sign in. Check it's off for Mizkan Prod.</td></tr>
-<tr><td>The Recurrence trigger is allowed</td><td>Data policies can block event triggers in an environment. If Copilot Studio won't let you add the trigger in step 4, this is why.</td></tr>
-<tr><td>The SharePoint folder exists</td><td>On <code>https://mizkan.sharepoint.com/sites/RiseBIProject</code>, in the <b>Documents</b> library, create a folder named <code>ZZ Dashboard</code>. Your O365 account needs edit rights on it. The App Service already has read access to this whole site (the Enterprise roadmap uses it), so nothing new is needed for the App Service. Members of the site can open the file too; it's the same data the dashboard shows.</td></tr>
-<tr><td>Credits</td><td>Every run uses Copilot Credits. This month's 152,000 prepaid credits are used up, so runs bill as pay-as-you-go. Look at the cost of the test run in step 5 before deciding how often it runs.</td></tr>
+<tr><td>Maker-provided credentials allowed in Mizkan Prod</td><td>Power Platform admin center has a control that blocks maker-provided credentials per environment. If someone turns it on, scheduled runs fail because there's no one to sign in.</td></tr>
+<tr><td>Recurrence trigger allowed</td><td>Data policies can block event triggers. The trigger saved and published, so nothing blocks it today. If a policy changes, Copilot Studio shows a policy error in the Triggers section.</td></tr>
+<tr><td>The SharePoint folder exists</td><td><code>ZZ Dashboard</code> in the RiseBIProject Documents library. Your O365 account has edit rights on it. The App Service already reads this site (the Enterprise roadmap uses it), so nothing new was needed there. Site members can open the file too; it's the same data the page shows.</td></tr>
+<tr><td>Credits</td><td>Every run uses Copilot Credits. December's 152,000 prepaid credits are used up, so runs bill as pay-as-you-go. One run's cost and time haven't been measured yet: check the first scheduled run.</td></tr>
 </tbody></table>
 </div></section>
 
 <section class="band alt" id="s1"><div class="in">
-<h2>1. Create the agent</h2>
-<ol>
-<li>In Copilot Studio, in <b>Mizkan Prod</b>, create a <b>new</b> agent on the same harness as D365 Support (the Microsoft Copilot harness, the one with skills).</li>
-<li>Name: <code>ZZ Refresh (scheduled)</code>. Description: <i>Builds the Zing Zang go-live dashboard every morning and saves it to SharePoint for the EPO App Service. Read only in D365. Not for chat.</i></li>
-<li>Add the <b>zz-golive-dashboard</b> skill: the same v2.0 package that's on D365 Support (SKILL.md, config/, scripts/, assets/). When Aidan changes the skill, update it here too.</li>
-<li><b>Never share this agent.</b> Its tools run as you. Anyone it was shared with would be working in D365 Prod as you.</li>
-</ol>
-<p class="note">Why not add a trigger to D365 Support itself: that agent is used in Teams and Microsoft 365 Copilot. Switching its tools to maker credentials would let every user of it act as you.</p>
+<h2>1. The agent</h2>
+<ul>
+<li>Created in <b>Mizkan Prod</b> with pac (<code>pac copilot init --authoring-mode cli-copilot</code>), on the same harness as D365 Support (the Microsoft Copilot harness, the one with skills).</li>
+<li>Model <code>claude-opus-5-5</code>. Memory off, web search off, no channels.</li>
+<li>Skill: <b>zz-golive-dashboard</b> v2.0, the same package that's on D365 Support (SKILL.md, config/, scripts/, assets/), in <code>behaviors/zz-golive-dashboard/</code>. When Aidan changes the skill, update it here too.</li>
+<li><b>Never share this agent.</b> Its tools run as you. Anyone it was shared with would be working in D365 Prod and SharePoint as you.</li>
+</ul>
+<p class="note">Why not a trigger on D365 Support itself: that agent is used in Teams and Microsoft 365 Copilot. Switching its tools to maker credentials would let every user of it act as you.</p>
 </div></section>
 
 <section class="band" id="s2"><div class="in">
 <h2>2. Tools</h2>
 <table><thead><tr><th>Tool</th><th>Connection</th><th>Authentication</th></tr></thead><tbody>
 <tr><td>Dynamics 365 ERP MCP server (the same one D365 Support uses)</td><td>Your <b>D365 login</b>, the account that is a user in D365 Prod</td><td>Agent author (maker) credentials</td></tr>
-<tr><td>Work IQ</td><td>Your <b>O365 account</b>, the one with edit rights on the ZZ Dashboard folder</td><td>Agent author (maker) credentials</td></tr>
+<tr><td>SharePoint "Create file"</td><td>Your <b>O365 account</b>, the one with edit rights on the ZZ Dashboard folder</td><td>Agent author (maker) credentials</td></tr>
 </tbody></table>
 <ul>
-<li>In Work IQ, under <b>Sources</b>, keep <b>SharePoint</b> only. Clear Teams, OneDrive, People, Calendar, Outlook mail and Business Apps, so the agent can't send mail or post anywhere.</li>
-<li>Add no other tools. Copilot Studio is on D365's Allowed MCP clients list by default (D365 Support already uses it), so nothing is needed from the D365 admin.</li>
+<li>The D365 tool is limited to 9 tools in its file (<code>allowedTools</code>): <code>data_find_entities_sql</code>, <code>data_get_entity_metadata</code>, <code>form_open_menu_item</code>, <code>form_filter_grid</code>, <code>form_click_control</code>, <code>form_find_controls</code>, <code>form_select_grid_row</code>, <code>form_open_or_close_tab</code>, <code>form_close_form</code>. No tool that sets values or saves is available to it. The skill only uses clicks for tabs and filters, and the instructions list the buttons it must never press.</li>
+<li>Copilot Studio is on D365's Allowed MCP clients list by default (D365 Support already uses it), so nothing was needed from the D365 admin.</li>
+<li><b>Why not Work IQ:</b> the first plan saved with Work IQ, but Copilot Studio doesn't allow it: "IQ capabilities can't use maker-provided credentials." Work IQ was removed on 12-16-2026. An unused Work IQ connection reference may still be in the solution; it does nothing and can be deleted.</li>
+<li>Add no other tools.</li>
 </ul>
 </div></section>
 
 <section class="band alt" id="s3"><div class="in">
 <h2>3. Instructions</h2>
-<p>Paste this into the agent's instructions:</p>
-<pre>You run one job: the scheduled refresh of the Zing Zang go-live dashboard. Nobody is chatting with you and nobody can answer. Never ask a question, never ask for confirmation and never wait for a reply.
+<p>As they are in Prod:</p>
+<pre>You run one job: the scheduled refresh of the Zing Zang go-live dashboard. You run on a schedule with no one chatting with you, so no one can answer. Never ask a question, never ask for confirmation and never wait for a reply.
 
 Each run:
 1. Run the zz-golive-dashboard skill's refresh procedure (section 4, steps 1 to 5) with the defaults in config/config.json. Follow every hard rule in section 0. D365 is read only. Company MAI. Never click Save, New, Delete, Edit, Process EDI 945 orders, Approve, Accept, Validate, Cancel, Split journal or Confirm. Never set control values. Run form tools one at a time and close every form.
 2. verify must print VERIFY PASSED. If any pull fails, a row-count check fails or verify does not pass, stop and save nothing. End the run with one short note naming the step that failed and the error.
-3. If VERIFY PASSED, save /app/created/ZZ_GoLive_Dashboard.html to SharePoint with Work IQ: site https://mizkan.sharepoint.com/sites/RiseBIProject, library Documents, folder "ZZ Dashboard", file name ZZ_GoLive_Dashboard.html, replacing the file that is there. Upload the file's bytes unchanged. This is the one upload you are asked to make, which the skill's hard rule 5 allows. Do not create any other file, share the file or change anything else in SharePoint.
+3. If VERIFY PASSED, save /app/created/ZZ_GoLive_Dashboard.html to SharePoint with the SharePoint "Create file" tool:
+   - Site Address: https://mizkan.sharepoint.com/sites/RiseBIProject
+   - Folder Path: /Shared Documents/ZZ Dashboard
+   - File Name: ZZ_GoLive_Dashboard.html
+   - File Content: the file's exact contents, unchanged.
+   This replaces the file that is there. It is the one upload you are asked to make, which the skill's hard rule 5 allows. Do not create any other file, share the file or change anything else in SharePoint.
 4. End the run with the skill's section 6 summary.
 
 Never email, post to Teams or send the file anywhere else.</pre>
@@ -105,52 +125,72 @@ Never email, post to Teams or send the file anywhere else.</pre>
 
 <section class="band" id="s4"><div class="in">
 <h2>4. Trigger</h2>
+<p>Added in the Copilot Studio portal. It can't be created from the source files, because a Recurrence trigger is backed by a Power Automate flow.</p>
 <table class="vals"><tbody>
 <tr><td>Trigger</td><td>Recurrence</td></tr>
-<tr><td>Frequency</td><td>Every 1 day, at 0500</td></tr>
-<tr><td>Time zone</td><td>(UTC-06:00) Central Time (US &amp; Canada)</td></tr>
+<tr><td>Frequency</td><td>Every 1 day</td></tr>
+<tr><td>Start time</td><td><code>2026-12-17T11:00:00Z</code> (11:00 UTC is 0500 Central)</td></tr>
+<tr><td>Time zone</td><td>Central Standard Time</td></tr>
 <tr><td>Runs in</td><td><b>New chat each run</b>. Each run starts clean, so earlier runs don't pile up in the context and cost more each day.</td></tr>
-<tr><td>Extra instructions</td><td><code>Run the scheduled ZZ dashboard refresh.</code></td></tr>
+<tr><td>Message</td><td><code>Run the scheduled ZZ dashboard refresh.</code></td></tr>
 </tbody></table>
+<p class="watch"><b>Check the first run:</b> the start time carries a UTC marker and a time zone at the same time. If the first run happens at 1100 CT instead of 0500 CT, edit the trigger's start time to 0500.</p>
 <p class="note">During the go-live you can add a second time, for example 1300, once you know what one run costs.</p>
 </div></section>
 
 <section class="band alt" id="s5"><div class="in">
-<h2>5. Test before publishing</h2>
-<ol>
-<li>Test the trigger with the testing flask (or type <code>Run the scheduled ZZ dashboard refresh.</code> in the test pane).</li>
-<li><b>The deciding check: the file has to reach SharePoint with no confirmation prompt.</b> If the agent stops to ask you to confirm the upload, or says it can't upload a file from its sandbox, a scheduled run would stop there too. Don't publish; send me what it said. This is the one step I couldn't test from here.</li>
-<li>Check the run log shows <code>VERIFY PASSED</code> and that <code>ZZ Dashboard/ZZ_GoLive_Dashboard.html</code> is in the folder with the run's time.</li>
-<li>Open the file from SharePoint (download it) and compare it with the agent's chat output: orders, value and as-of time.</li>
-<li>Note the credits the run used. The MizAI hub shows them per agent after its next pull.</li>
-</ol>
+<h2>5. Test results (12-16-2026)</h2>
+<p>Two runs in the test pane, at 1410 and 1421 CT, with the message <code>Run the scheduled ZZ dashboard refresh.</code></p>
+<ul>
+<li><code>VERIFY PASSED</code>. All seven data pulls and both D365 screen reads completed, and every row count matched D365's "Found N records".</li>
+<li>Saved with "Create file", no confirmation prompt. The second run replaced the first file; it didn't add a copy.</li>
+<li>The saved file was complete: 222,988 bytes, as of 12-16-2026 1421 CT, 227 orders, $2,132,902.69, the same as the agent's own summary.</li>
+<li>Run time and credits weren't recorded. Note them from the first scheduled run (Activity tab).</li>
+</ul>
 </div></section>
 
 <section class="band" id="s6"><div class="in">
 <h2>6. Publish and turn it on</h2>
 <ol>
-<li>Select <b>Publish</b>. Copilot Studio warns that triggers use the author's credentials; that is what we want here.</li>
-<li>In the success dialog choose <b>Activate for myself</b>, not Share with others.</li>
-<li>In <b>Agent management</b>, turn the agent on. Runs and failures show on its <b>Activity</b> tab.</li>
+<li>Published 12-16-2026 1458 CT with <code>pac copilot publish</code>. pac then crashed with "Invalid response format" while reading the result, but the publish succeeded. To confirm a publish, check the agent record in Dataverse: <code>bots(c45369fd-...)</code>, field <code>synchronizationstatus</code>, <code>lastFinishedPublishOperation.status</code> = <code>Succeeded</code>. The portal's Publish button does the same.</li>
+<li>Choose <b>Activate for myself</b>, not Share with others. Copilot Studio warns that triggers use the author's credentials; that's what we want here.</li>
+<li>In <b>Agent management</b>, the agent has to be on. Runs and failures show on its <b>Activity</b> tab.</li>
 </ol>
 </div></section>
 
 <section class="band alt" id="s7"><div class="in">
-<h2>7. Point the App Service at the file</h2>
-<p>The server change is on PR #1 (<code>src/zz/agentfile.ts</code>). With <code>ZZ_SOURCE=agent</code> the server never calls D365: it reads the agent's file from SharePoint and serves it.</p>
+<h2>7. App Service</h2>
+<p>With <code>ZZ_SOURCE=agent</code> the server never calls D365: it reads the agent's file from SharePoint and serves it.</p>
 <table class="vals"><thead><tr><th>App setting</th><th>Value</th></tr></thead><tbody>
-<tr><td><code>ZZ_SOURCE</code></td><td><code>agent</code></td></tr>
-<tr><td><code>ZZ_AGENT_FILE</code></td><td>Leave unset: the default is <code>ZZ Dashboard/ZZ_GoLive_Dashboard.html</code> in the site's Documents library</td></tr>
-<tr><td><code>ZZ_AGENT_SITE_ID</code></td><td>Leave unset: it uses <code>ENT_SP_SITE_ID</code>, the RiseBIProject site the roadmap already reads</td></tr>
-<tr><td><code>ZZ_AGENT_MAX_AGE_HOURS</code></td><td>Leave unset (26). After this many hours without a new file, the page says so in red.</td></tr>
+<tr><td><code>ZZ_SOURCE</code></td><td><code>agent</code> (set 12-16-2026)</td></tr>
+<tr><td><code>ZZ_AGENT_FILE</code></td><td>Unset: the default is <code>ZZ Dashboard/ZZ_GoLive_Dashboard.html</code> in the site's Documents library</td></tr>
+<tr><td><code>ZZ_AGENT_SITE_ID</code></td><td>Unset: it uses <code>ENT_SP_SITE_ID</code>, the RiseBIProject site the roadmap already reads</td></tr>
+<tr><td><code>ZZ_AGENT_MAX_AGE_HOURS</code></td><td>Unset (26). After this many hours without a new file, the page says so in red.</td></tr>
 </tbody></table>
-<ol>
-<li>Add <code>ZZ_SOURCE=agent</code> to the App Service, then merge PR #1. Merging deploys to production.</li>
-<li>Open <code>/zz-data</code>: it shows the file's time, who saved it, orders, value and any error. Then open <code>/zz-dashboard</code>.</li>
-</ol>
+<ul>
+<li><code>/zz-data</code> shows the file's time, who saved it, orders, value and any error. <code>/zz-dashboard</code> is the page.</li>
+<li>App settings need the O365 admin account (jerry.o365); the other sign-ins get "AuthorizationFailed". Changing a setting restarts the app, and EPO is down for about a minute.</li>
+<li><b>Deploys:</b> every push to master deploys through GitHub Actions. On 12-16-2026 the deploy arrived during the restart from the setting change and stuck at "Fetching changes." for 14 minutes. Cancelling the run and rerunning only the deploy job (<code>gh run rerun &lt;id&gt; --failed</code>) finished in 40 seconds. Leave a few minutes between a setting change and a deploy.</li>
+</ul>
 </div></section>
 
-<section class="band" id="run"><div class="in two">
+<section class="band" id="change"><div class="in">
+<h2>Changing the agent</h2>
+<ol>
+<li>Run pac from <b>PowerShell</b> (it isn't on the Git Bash path), in <code>C:\Dev\Agents\ZZRefresh</code>.</li>
+<li><code>pac copilot pull</code> first, to pick up anything changed in the portal. <code>pull</code> and <code>push</code> take no environment option; they use the workspace's own connection.</li>
+<li>Edit the files, then <code>pac copilot push</code>.</li>
+<li>Publish: <code>pac copilot publish --bot c45369fd-a88a-4c08-905b-1ec72705ebf7 --environment https://operations-mizkan-prod.crm.dynamics.com/</code>. Pass the environment: the default pac profile points at another environment.</li>
+</ol>
+<ul>
+<li><b>Reload any open Copilot Studio tab</b> after a push. Saving from an old tab can put back what the push removed.</li>
+<li><b>Don't change the agent while a run is going.</b> Check the Activity tab first.</li>
+<li>If a push fails with "connectionreference ... Does Not Exist" after deleting a tool, put the connection's <code>.sync.yaml</code> back in <code>infrastructure/connections</code> and push again. pac was trying to delete a connection reference it can't.</li>
+<li>Triggers and connection sign-ins are done in the portal.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="run"><div class="in two">
 <div>
 <h2>Running it</h2>
 <ul>
@@ -158,14 +198,16 @@ Never email, post to Teams or send the file anywhere else.</pre>
 <li><b>If a run fails:</b> the agent saves nothing, so the page keeps the last good copy. After 26 hours it shows a red "No new refresh since..." line. The agent's Activity tab says which step failed.</li>
 <li><b>If a saved file is broken:</b> the server checks every new file has the full dashboard data (orders and as-of date). If not, it keeps the last good copy and the red line says why.</li>
 <li><b>Your sign-in:</b> if a connection stops working (password change, MFA, account change), the run fails as above. Fix it under the agent's connections.</li>
+<li><b>Date format:</b> the D365 screens return dates in your D365 user's display format, which is day-first today. The agent converts them, but an ambiguous date such as 12/11 could be read the wrong way. Setting your D365 date, time and number format to en-us removes the risk.</li>
 </ul>
 </div>
 <div>
 <h2>Later</h2>
 <ul>
-<li><b>When the D365 admin finishes the registration:</b> set <code>ZZ_SOURCE=d365</code> (or remove it), restart the App Service, check one refresh, then turn the agent off in Agent management. The server then pulls D365 with its own identity, no credits.</li>
+<li><b>When the D365 admin finishes the registration:</b> set <code>ZZ_SOURCE=d365</code> (or remove it), check one refresh, then turn the agent off in Agent management. The server then pulls D365 with its own identity and uses no credits.</li>
 <li><b>To stop it at any time:</b> turn the agent off. The page keeps the last file and shows the red line after 26 hours.</li>
 <li><b>Skill changes:</b> update the skill on this agent as well as on D365 Support.</li>
+<li><b>Watch:</b> D365 Support's live instructions mention scheduled zz-golive-dashboard runs. If someone schedules that shared agent too, there would be two refreshes paying for credits.</li>
 </ul>
 </div>
 </div></section>
