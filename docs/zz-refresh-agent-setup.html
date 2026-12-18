@@ -152,6 +152,7 @@ Never email, post to Teams or send the file anywhere else.</pre>
 <section class="band" id="s6"><div class="in">
 <h2>6. Publish and turn it on</h2>
 <ol>
+<li><b>Publish from Copilot Studio, not pac, whenever the agent has a trigger.</b> Only the portal's Publish shows the success dialog with <b>Activate for myself</b>. On 12-16-2026 the agent was published with pac, the dialog never appeared, the agent was never turned on, and the 12-17 and 12-18 runs didn't happen.</li>
 <li>Published 12-16-2026 1458 CT with <code>pac copilot publish</code>. pac then crashed with "Invalid response format" while reading the result, but the publish succeeded. To confirm a publish, check the agent record in Dataverse: <code>bots(c45369fd-...)</code>, field <code>synchronizationstatus</code>, <code>lastFinishedPublishOperation.status</code> = <code>Succeeded</code>. The portal's Publish button does the same.</li>
 <li>Choose <b>Activate for myself</b>, not Share with others. Copilot Studio warns that triggers use the author's credentials; that's what we want here.</li>
 <li>In <b>Agent management</b>, the agent has to be on. Runs and failures show on its <b>Activity</b> tab.</li>
@@ -180,7 +181,7 @@ Never email, post to Teams or send the file anywhere else.</pre>
 <li>Run pac from <b>PowerShell</b> (it isn't on the Git Bash path), in <code>C:\Dev\Agents\ZZRefresh</code>.</li>
 <li><code>pac copilot pull</code> first, to pick up anything changed in the portal. <code>pull</code> and <code>push</code> take no environment option; they use the workspace's own connection.</li>
 <li>Edit the files, then <code>pac copilot push</code>.</li>
-<li>Publish: <code>pac copilot publish --bot c45369fd-a88a-4c08-905b-1ec72705ebf7 --environment https://operations-mizkan-prod.crm.dynamics.com/</code>. Pass the environment: the default pac profile points at another environment.</li>
+<li>Publish from the Copilot Studio portal (see step 6), so you can confirm the agent is still activated. <code>pac copilot publish --bot c45369fd-a88a-4c08-905b-1ec72705ebf7 --environment https://operations-mizkan-prod.crm.dynamics.com/</code> also publishes, but shows no activation dialog. Pass the environment: the default pac profile points at another environment.</li>
 </ol>
 <ul>
 <li><b>Reload any open Copilot Studio tab</b> after a push. Saving from an old tab can put back what the push removed.</li>
